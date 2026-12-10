@@ -1,6 +1,6 @@
 const Review = require('../models/Review');
 const Order = require('../models/Order');
-const Vendor = require('../models/vendor');
+const Vendor = require('../models/Vendor');
 
 // Recalculate and save a vendor's average rating across all their reviews
 async function recalculateVendorRating(vendorId) {

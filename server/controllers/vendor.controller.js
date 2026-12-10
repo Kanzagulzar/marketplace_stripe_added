@@ -1,4 +1,4 @@
-const Vendor = require('../models/vendor');
+const Vendor = require('../models/Vendor');
 const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY);
 const clientOrigins = require('../config/clientOrigins');
 const stripeConnectCountries = require('../../shared/stripeConnectCountries.json');
