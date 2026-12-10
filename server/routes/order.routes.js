@@ -4,11 +4,11 @@ const auth = require('../middleware/auth');
 const roleCheck = require('../middleware/roleCheck');
 const ctrl = require('../controllers/order.controller');
 
-const { releaseEscrowPayouts } = require('../jobs/releaseEscrow');
+const { runEscrowRelease } = require('../jobs/releaseEscrow');
 
 
 router.post('/admin/run-escrow-release', auth, roleCheck('admin'), async (req, res) => {
-  await releaseEscrowPayouts();
+  await runEscrowRelease();
   res.json({ message: 'Escrow release job ran' });
 });
 
