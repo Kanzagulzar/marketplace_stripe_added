@@ -3,7 +3,7 @@ const Order = require('../models/Order');
 const Vendor = require('../models/vendor');
 const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY);
 
-async function releaseEscrowPayouts() {
+async function runEscrowRelease() {
   const ordersToRelease = await Order.find({
     status: 'delivered',
     payoutStatus: 'held',
@@ -38,7 +38,15 @@ async function releaseEscrowPayouts() {
 
 // Runs daily at midnight. For testing, you can temporarily use '* * * * *' (every minute) instead.
 function startEscrowReleaseJob() {
-  cron.schedule('0 0 * * *', releaseEscrowPayouts);
+  cron.schedule('0 0 * * *', () => {
+    runEscrowRelease().catch((err) => {
+      console.error('Escrow release job failed:', err);
+    });
+  });
 }
 
-module.exports = { startEscrowReleaseJob, releaseEscrowPayouts };
+module.exports = {
+  startEscrowReleaseJob,
+  runEscrowRelease,
+  releaseEscrowPayouts: runEscrowRelease
+};

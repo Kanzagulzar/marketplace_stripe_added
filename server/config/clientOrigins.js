@@ -1,6 +1,7 @@
 const clientOrigins = new Set([
-  process.env.CLIENT_URL || 'http://localhost:5173'
-]);
+  process.env.CLIENT_URL,
+  process.env.FRONTEND_URL
+].filter(Boolean));
 
 if (process.env.NODE_ENV !== 'production') {
   clientOrigins.add('http://localhost:5173');
