@@ -17,6 +17,8 @@ import VendorOnboarding from './pages/vendor/VendorOnboarding';
 import OnboardingComplete from './pages/vendor/OnboardingComplete';
 import OnboardingRefresh from './pages/vendor/OnboardingRefresh';
 import AdminPanel from './pages/admin/AdminPanel';
+import AdminDashboard from './pages/admin/AdminDashboard';
+import AdminLayout from './pages/admin/AdminLayout';
 import Checkout from './pages/product/Checkout';
 import Orders from './pages/product/Orders';
 import VendorOrders from './pages/vendor/VendorOrders';
@@ -35,7 +37,6 @@ function AppRoutes() {
       <Route path="/products/:id" element={<ProtectedRoute><ProductDetail /></ProtectedRoute>} />
       <Route path="/cart" element={<ProtectedRoute><Cart /></ProtectedRoute>} />
 <Route path="/orders/:orderId" element={<ProtectedRoute allowedRoles={['buyer']}><OrderDetail /></ProtectedRoute>} />
-     <Route path="/admin/disputes" element={<ProtectedRoute allowedRoles={['admin']}><AdminDisputes /></ProtectedRoute>} />
       <Route path="/vendor/dashboard" element={<ProtectedRoute allowedRoles={['vendor']}><VendorDashboard /></ProtectedRoute>} />
       <Route path="/vendor/onboarding" element={<ProtectedRoute allowedRoles={['vendor']}><VendorOnboarding /></ProtectedRoute>} />
       <Route path="/vendor/onboarding/complete" element={<ProtectedRoute allowedRoles={['vendor']}><OnboardingComplete /></ProtectedRoute>} />
@@ -48,7 +49,11 @@ function AppRoutes() {
 <Route path="/checkout" element={<ProtectedRoute allowedRoles={['buyer']}><Checkout /></ProtectedRoute>} />
 <Route path="/orders" element={<ProtectedRoute allowedRoles={['buyer']}><Orders /></ProtectedRoute>} />
 <Route path="/vendor/orders" element={<ProtectedRoute allowedRoles={['vendor']}><VendorOrders /></ProtectedRoute>} />
-      <Route path="/admin" element={<ProtectedRoute allowedRoles={['admin']}><AdminPanel /></ProtectedRoute>} />
+      <Route element={<ProtectedRoute allowedRoles={['admin']}><AdminLayout /></ProtectedRoute>}>
+        <Route path="/admin" element={<AdminDashboard />} />
+        <Route path="/admin/vendors" element={<AdminPanel />} />
+        <Route path="/admin/disputes" element={<AdminDisputes />} />
+      </Route>
     </Routes>
     
   );

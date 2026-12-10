@@ -1,4 +1,5 @@
 const crypto = require('crypto');
+const clientOrigins = require('../config/clientOrigins');
 
 const cookieOptions = {
   httpOnly: true,
@@ -37,7 +38,7 @@ exports.protect = (req, res, next) => {
     return next();
   }
 
-  if (req.get('origin') !== process.env.CLIENT_URL) {
+  if (!clientOrigins.includes(req.get('origin'))) {
     return res.status(403).json({ error: 'Invalid request origin' });
   }
 

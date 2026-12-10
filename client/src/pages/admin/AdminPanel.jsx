@@ -133,6 +133,7 @@ export default function AdminPanel() {
 
   return (
     <div
+      className="admin-page"
       style={{
         maxWidth: 600,
         margin: '2rem auto',
@@ -140,7 +141,7 @@ export default function AdminPanel() {
       }}
     >
       <Link
-        to="/"
+        to="/admin"
         className="back-link"
         style={{
           fontSize: 13,
@@ -148,14 +149,11 @@ export default function AdminPanel() {
           textDecoration: 'none',
         }}
       >
-        ← Back to marketplace
+        ← Back
       </Link>
-      {/* Header */}
       <div
         style={{
           display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
           marginBottom: '1.5rem',
         }}
       >
@@ -169,16 +167,6 @@ export default function AdminPanel() {
           Vendor requests
         </h1>
 
-        <Link
-          to="/admin/disputes"
-          style={{
-            fontSize: 14,
-            color: '#185fa5',
-            textDecoration: 'none',
-          }}
-        >
-          Disputes
-        </Link>
       </div>
 
       {/* No Vendors */}

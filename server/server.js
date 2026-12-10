@@ -5,11 +5,12 @@ const cookieParser = require('cookie-parser');
 const mongoose = require('mongoose');
 const { startEscrowReleaseJob } = require('./jobs/releaseEscrow');
 const csrf = require('./middleware/csrf');
+const clientOrigins = require('./config/clientOrigins');
 
 const app = express();
 
 app.use(cors({
-  origin: process.env.CLIENT_URL || 'http://localhost:5173',
+  origin: clientOrigins,
   credentials: true 
 }));
 

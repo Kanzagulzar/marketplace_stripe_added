@@ -36,7 +36,7 @@ export default function BuyerLanding() {
             Discover independent stores, practical favourites, and beautiful finds in one calm place.
           </p>
           <div className="landing-actions">
-            <Link className="landing-cta" to="/products">Explore products <span>→</span></Link>
+            <Link className="landing-cta" to="/products">Explore shops <span>→</span></Link>
             <Link className="landing-text-link" to="/orders">View my orders</Link>
           </div>
         </div>

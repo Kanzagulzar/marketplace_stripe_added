@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { createVendorProfile, getOnboardingLink } from '../../api/vendor.api';
+import stripeConnectCountries from '../../../../shared/stripeConnectCountries.json';
 
 export default function VendorOnboarding() {
   const [storeName, setStoreName] = useState('');
+  const [country, setCountry] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
@@ -12,7 +14,7 @@ export default function VendorOnboarding() {
     setError('');
     setLoading(true);
     try {
-      await createVendorProfile({ storeName });
+      await createVendorProfile({ storeName, country });
       const linkRes = await getOnboardingLink();
       window.location.href = linkRes.data.url; // redirect to Stripe's hosted onboarding
     } catch (err) {
@@ -33,6 +35,21 @@ export default function VendorOnboarding() {
           required
           style={{ padding: 10, fontSize: 14 }}
         />
+        <label htmlFor="business-country" style={{ fontSize: 13, color: '#666' }}>
+          Country of residence or business registration
+        </label>
+        <select
+          id="business-country"
+          value={country}
+          onChange={(e) => setCountry(e.target.value)}
+          required
+          style={{ padding: 10, fontSize: 14 }}
+        >
+          <option value="">Select a country</option>
+          {stripeConnectCountries.map(({ code, name }) => (
+            <option key={code} value={code}>{name}</option>
+          ))}
+        </select>
         {error && <p style={{ fontSize: 13, color: '#c0392b' }}>{error}</p>}
         <button type="submit" disabled={loading} style={{ padding: 12, fontSize: 14 }}>
           {loading ? 'Redirecting to Stripe...' : 'Continue to payment setup'}

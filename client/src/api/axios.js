@@ -25,10 +25,15 @@ let csrfRequest = null;
 async function getCsrfToken() {
   if (csrfToken) return csrfToken;
 
-  csrfRequest ??= api.get('/auth/csrf').then((res) => {
-    csrfToken = res.data.csrfToken;
-    return csrfToken;
-  });
+  csrfRequest ??= api.get('/auth/csrf')
+    .then((res) => {
+      csrfToken = res.data.csrfToken;
+      return csrfToken;
+    })
+    .catch((error) => {
+      csrfRequest = null;
+      throw error;
+    });
 
   return csrfRequest;
 }
