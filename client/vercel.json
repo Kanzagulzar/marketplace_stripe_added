@@ -2,7 +2,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://marketplace-stripe-added-gu5m.vercel.app/api/:path*"
+      "destination": "https://marketplace-stripe-added-api.vercel.app/api/:path*"
     },
     {
       "source": "/(.*)",
