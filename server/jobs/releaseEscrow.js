@@ -1,6 +1,6 @@
 const cron = require('node-cron');
 const Order = require('../models/Order');
-const Vendor = require('../models/vendor');
+const Vendor = require('../models/Vendor');
 const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY);
 
 async function runEscrowRelease() {

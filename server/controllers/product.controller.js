@@ -1,5 +1,5 @@
 const Product = require('../models/Product');
-const Vendor = require('../models/vendor');
+const Vendor = require('../models/Vendor');
 const cloudinary = require('../config/cloudinary');
 
 exports.uploadImage = async (req, res) => {
