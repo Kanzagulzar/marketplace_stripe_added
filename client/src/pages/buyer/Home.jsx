@@ -66,19 +66,32 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useCart } from '../../context/CartContext';
-import { getProducts } from '../../api/product.api';
+import { listPublicVendors } from '../../api/vendor.api';
 
 export default function Home() {
   const { user, logout } = useAuth();
   const { items } = useCart();
-  const [products, setProducts] = useState([]);
+  const [shops, setShops] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
   useEffect(() => {
-    getProducts()
-      .then((res) => setProducts(res.data))
-      .catch(() => setProducts([]))
-      .finally(() => setLoading(false));
+    let active = true;
+
+    listPublicVendors()
+      .then((res) => {
+        if (active) setShops(res.data);
+      })
+      .catch((err) => {
+        if (active) setError(err.response?.data?.error || 'Failed to load vendor shops.');
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
   }, []);
 
   return (
@@ -112,29 +125,32 @@ export default function Home() {
 
       <div className="section-heading">
         <div>
-          <span className="eyebrow">Curated for you</span>
-          <h2 style={{ fontSize: 16, fontWeight: 500, marginTop: '2rem', marginBottom: 12 }}>Popular products</h2>
+          <span className="eyebrow">Meet the sellers</span>
+          <h2 style={{ fontSize: 16, fontWeight: 500, marginTop: '2rem', marginBottom: 12 }}>Vendor shops</h2>
         </div>
       </div>
 
-      {loading && <p style={{ fontSize: 14, color: '#666' }}>Loading products...</p>}
-      {!loading && products.length === 0 && <p style={{ fontSize: 14, color: '#666' }}>No products yet.</p>}
+      {loading && <p style={{ fontSize: 14, color: '#666' }}>Loading shops...</p>}
+      {error && <p role="alert" style={{ fontSize: 14, color: '#c0392b' }}>{error}</p>}
+      {!loading && !error && shops.length === 0 && (
+        <p style={{ fontSize: 14, color: '#666' }}>No approved shops are available yet.</p>
+      )}
 
-      <div className="product-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))', gap: 12 }}>
-        {products.map((p) => (
+      <div className="vendor-shop-grid">
+        {shops.map((shop) => (
           <Link
-            key={p._id}
-            to={`/products/${p._id}`}
-            className="product-card"
-            style={{ border: '1px solid #e5e5e5', borderRadius: 10, overflow: 'hidden', textDecoration: 'none', color: 'inherit' }}
+            key={shop._id}
+            to={`/store/${shop.storeSlug}`}
+            className="vendor-shop-card"
           >
-            {p.images?.[0] && (
-              <img src={p.images[0]} alt={p.title} style={{ width: '100%', height: 120, objectFit: 'cover' }} />
-            )}
-            <div style={{ padding: 12 }}>
-              <p style={{ fontSize: 14, fontWeight: 500, margin: '0 0 4px' }}>{p.title}</p>
-              <p style={{ fontSize: 13, color: '#666', margin: 0 }}>${(p.price / 100).toFixed(2)}</p>
-              <p style={{ fontSize: 12, color: '#999', margin: '4px 0 0' }}>Sold by {p.vendorId?.name || p.vendorId?.storeName}</p>
+            <span className="vendor-shop-avatar" aria-hidden="true">
+              {shop.storeName.charAt(0).toUpperCase()}
+            </span>
+            <div className="vendor-shop-info">
+              <h3>{shop.storeName}</h3>
+              {shop.userId?.name && <p>By {shop.userId.name}</p>}
+              {shop.rating > 0 && <p className="vendor-shop-rating">★ {shop.rating.toFixed(1)}</p>}
+              <span>Visit shop <span aria-hidden="true">→</span></span>
             </div>
           </Link>
         ))}

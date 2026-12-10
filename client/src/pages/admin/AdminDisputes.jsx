@@ -131,7 +131,7 @@ export default function AdminDisputes() {
   if (loading) return <p style={{ padding: '2rem' }}>Loading...</p>;
 
   return (
-    <div style={{ maxWidth: 600, margin: '2rem auto', padding: '0 1rem' }}>
+    <div className="admin-page" style={{ maxWidth: 600, margin: '2rem auto', padding: '0 1rem' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
         <h1 style={{ fontSize: 20, fontWeight: 500, margin: 0 }}>Disputes</h1>
         <Link className="back-link" to="/admin" style={{ fontSize: 13, color: '#185fa5' }}>← Back to admin</Link>

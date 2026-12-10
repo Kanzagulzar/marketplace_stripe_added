@@ -4,6 +4,7 @@ const vendorSchema = new mongoose.Schema({
   userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, unique: true },
   storeName: { type: String, required: true, trim: true },
   storeSlug: { type: String, required: true, unique: true, lowercase: true, trim: true },
+  country: { type: String, uppercase: true, trim: true },
   stripeAccountId: { type: String },
   payoutsEnabled: { type: Boolean, default: false },
   bankDetailsVerified: { type: Boolean, default: false },

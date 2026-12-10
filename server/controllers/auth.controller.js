@@ -71,3 +71,15 @@ exports.logout = (req, res) => {
 exports.getMe = async (req, res) => {
   res.json({ user: req.user });
 };
+
+exports.listUsers = async (req, res) => {
+  try {
+    const users = await User.find()
+      .select('name email role createdAt')
+      .sort('-createdAt');
+    res.json(users);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Failed to fetch users' });
+  }
+};

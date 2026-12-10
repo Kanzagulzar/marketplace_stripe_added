@@ -1,17 +1,20 @@
 import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { getVendorBySlug } from '../../api/vendor.api';
+import { getVendorBySlug, getVendorBySlugForAdmin } from '../../api/vendor.api';
 import { getProducts } from '../../api/product.api';
+import { useAuth } from '../../context/AuthContext';
 
 export default function VendorStorefront() {
   const { slug } = useParams();
+  const { user } = useAuth();
   const [vendor, setVendor] = useState(null);
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
   useEffect(() => {
-    getVendorBySlug(slug)
+    const loadVendor = user.role === 'admin' ? getVendorBySlugForAdmin : getVendorBySlug;
+    loadVendor(slug)
       .then((res) => {
         setVendor(res.data);
         return getProducts({ vendor: res.data._id });
@@ -19,7 +22,7 @@ export default function VendorStorefront() {
       .then((res) => setProducts(res.data))
       .catch(() => setError('Store not found'))
       .finally(() => setLoading(false));
-  }, [slug]);
+  }, [slug, user.role]);
 
   if (loading) return <p style={{ padding: '2rem' }}>Loading...</p>;
   if (error) return <p style={{ padding: '2rem', color: '#c0392b' }}>{error}</p>;
@@ -27,7 +30,13 @@ export default function VendorStorefront() {
   return (
     <div className="storefront-page" style={{ maxWidth: 720, margin: '2rem auto', padding: '0 1rem' }}>
       <header className="storefront-nav">
-        <Link className="back-link" to="/products" style={{ fontSize: 13, color: '#185fa5' }}>← Back to products</Link>
+        <Link
+          className="back-link"
+          to={user.role === 'admin' ? '/admin' : '/products'}
+          style={{ fontSize: 13, color: '#185fa5' }}
+        >
+          {user.role === 'admin' ? '← Back' : '← Back to products'}
+        </Link>
         <span>Seller storefront</span>
       </header>
       <Link className="back-link" to="/" style={{ fontSize: 13, color: '#185fa5' }}>← Back to marketplace</Link>
