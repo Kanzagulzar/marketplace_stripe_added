@@ -32,7 +32,7 @@ export default function Login() {
       eyebrow="Welcome back"
       heading="Good to see you again."
       description="Your next favourite find is just around the corner. Sign in and pick up where you left off."
-      footer={<p className="auth-switch">New to ESTORE? <Link to="/register">Create an account <span aria-hidden="true">→</span></Link></p>}
+      footer={<p className="auth-switch">New to MARKETPLACE? <Link to="/register">Create an account <span aria-hidden="true">→</span></Link></p>}
     >
       <div className="auth-heading">
         <span className="auth-eyebrow">Your account</span>

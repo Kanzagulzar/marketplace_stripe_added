@@ -130,7 +130,7 @@ input:focus, textarea:focus, select:focus { outline: 3px solid rgba(184, 144, 95
 .marketplace-page, .storefront-page { padding: 32px clamp(24px, 5vw, 88px) !important; }
 .marketplace-header { padding-bottom: 18px; border-bottom: 1px solid #eee5dc; }
 .marketplace-header h1 { font-size: clamp(1.45rem, 3vw, 2rem) !important; }
-.marketplace-header h1::before { content: 'ESTORE'; display: block; margin-bottom: 5px; color: #a17a51; font-family: 'DM Sans', Arial, sans-serif; font-size: .62rem; font-weight: 700; letter-spacing: .16em; }
+.marketplace-header h1::before { content: 'MARKETPLACE'; display: block; margin-bottom: 5px; color: #a17a51; font-family: 'DM Sans', Arial, sans-serif; font-size: .62rem; font-weight: 700; letter-spacing: .16em; }
 .nav-actions a { color: #4f4439 !important; font-weight: 600; text-decoration: none; }
 .nav-actions a:hover { color: #a17a51 !important; }
 .nav-actions button { padding: 8px 14px !important; font-size: .78rem !important; }

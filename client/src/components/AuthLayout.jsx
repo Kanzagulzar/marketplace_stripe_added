@@ -5,7 +5,7 @@ export default function AuthLayout({ eyebrow, heading, description, children, fo
     <main className="auth-page">
       <section className="auth-panel">
         <aside className="auth-story">
-          <Link className="auth-brand" to="/">ESTORE<span>.</span></Link>
+          <Link className="auth-brand" to="/">MARKETPLACE<span>.</span></Link>
 
           <div className="auth-story-copy">
             <span className="auth-eyebrow">{eyebrow}</span>
@@ -40,7 +40,7 @@ export default function AuthLayout({ eyebrow, heading, description, children, fo
 
         <section className="auth-form-panel">
           <div className="auth-form-inner">
-            <span className="auth-mobile-brand">ESTORE<span>.</span></span>
+            <span className="auth-mobile-brand">MARKETPLACE<span>.</span></span>
             {children}
             {footer}
           </div>

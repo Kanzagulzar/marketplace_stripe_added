@@ -18,7 +18,7 @@ export default function BuyerLanding() {
   return (
     <main className="buyer-landing">
       <header className="landing-nav">
-        <Link className="brand" to="/">ESTORE</Link>
+        <Link className="brand" to="/">MARKETPLACE</Link>
         <nav>
           <Link to="/products">Shop</Link>
           <Link to="/orders">Orders</Link>
