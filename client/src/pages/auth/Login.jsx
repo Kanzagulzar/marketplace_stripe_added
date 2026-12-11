@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import AuthLayout from '../../components/AuthLayout';
 
 export default function Login() {
   const { login } = useAuth();
@@ -27,39 +28,51 @@ export default function Login() {
   };
 
   return (
-    <div style={{ maxWidth: 380, margin: '3rem auto', padding: '0 1rem' }}>
-      <h1 style={{ fontSize: 20, fontWeight: 500, marginBottom: '1rem' }}>Log in</h1>
+    <AuthLayout
+      eyebrow="Welcome back"
+      heading="Good to see you again."
+      description="Your next favourite find is just around the corner. Sign in and pick up where you left off."
+      footer={<p className="auth-switch">New to ESTORE? <Link to="/register">Create an account <span aria-hidden="true">→</span></Link></p>}
+    >
+      <div className="auth-heading">
+        <span className="auth-eyebrow">Your account</span>
+        <h2>Log in</h2>
+        <p>Enter your details to continue shopping.</p>
+      </div>
 
-      <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-        <input
-          name="email"
-          type="email"
-          placeholder="Email"
-          value={form.email}
-          onChange={handleChange}
-          required
-          style={{ padding: 10, fontSize: 14 }}
-        />
-        <input
-          name="password"
-          type="password"
-          placeholder="Password"
-          value={form.password}
-          onChange={handleChange}
-          required
-          style={{ padding: 10, fontSize: 14 }}
-        />
+      <form className="auth-form" onSubmit={handleSubmit}>
+        <label className="auth-field">
+          <span>Email address</span>
+          <input
+            name="email"
+            type="email"
+            autoComplete="email"
+            placeholder="you@example.com"
+            value={form.email}
+            onChange={handleChange}
+            required
+          />
+        </label>
+        <label className="auth-field">
+          <span>Password</span>
+          <input
+            name="password"
+            type="password"
+            autoComplete="current-password"
+            placeholder="Enter your password"
+            value={form.password}
+            onChange={handleChange}
+            required
+          />
+        </label>
 
-        {error && <p style={{ fontSize: 13, color: '#c0392b' }}>{error}</p>}
+        {error && <p className="auth-error" role="alert">{error}</p>}
 
-        <button type="submit" disabled={loading} style={{ padding: 12, fontSize: 14, marginTop: 8 }}>
+        <button className="auth-submit" type="submit" disabled={loading}>
           {loading ? 'Logging in...' : 'Log in'}
+          {!loading && <span aria-hidden="true">→</span>}
         </button>
       </form>
-
-      <p style={{ fontSize: 13, color: '#666', marginTop: '1rem' }}>
-        Don't have an account? <Link to="/register">Register</Link>
-      </p>
-    </div>
+    </AuthLayout>
   );
 }
