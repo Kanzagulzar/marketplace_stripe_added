@@ -2,12 +2,14 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { getMyProducts, deleteProduct } from '../../api/product.api';
 import { getMyVendorProfile, getOnboardingLink } from '../../api/vendor.api';
+import { groupProductsByCategory } from '../../utils/productCategories';
 
 export default function VendorDashboard() {
   const navigate = useNavigate();
   const [vendor, setVendor] = useState(null);
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
+  const productGroups = groupProductsByCategory(products);
 
   const loadAll = async () => {
     setLoading(true);
@@ -81,25 +83,30 @@ export default function VendorDashboard() {
       {vendor.status === 'approved' && (
         <>
           {products.length === 0 && <p style={{ fontSize: 14, color: '#666' }}>You haven't listed any products yet.</p>}
-          <div style={{ border: '1px solid #e5e5e5', borderRadius: 10, overflow: 'hidden' }}>
-            {products.map((p) => (
-              <div
-                key={p._id}
-                style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 14px', borderBottom: '1px solid #eee' }}
-              >
-                <div>
-                  <p style={{ fontSize: 14, margin: 0 }}>{p.title}</p>
-                  <p style={{ fontSize: 12, color: '#999', margin: 0 }}>
-                    ${(p.price / 100).toFixed(2)} · {p.stock} in stock · {p.status}
-                  </p>
-                </div>
-                <div style={{ display: 'flex', gap: 8 }}>
-                  <Link className="button-link" to={`/vendor/products/${p._id}/edit`}>Edit</Link>
-                  <button className="button-danger" onClick={() => handleDelete(p._id)} style={{ fontSize: 13, color: '#c0392b' }}>Delete</button>
-                </div>
+          {productGroups.map((group) => (
+            <section className="vendor-product-category" key={group.key}>
+              <h2 className="product-category-heading">{group.name}</h2>
+              <div style={{ border: '1px solid #e5e5e5', borderRadius: 10, overflow: 'hidden' }}>
+                {group.products.map((p) => (
+                  <div
+                    key={p._id}
+                    style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 14px', borderBottom: '1px solid #eee' }}
+                  >
+                    <div>
+                      <p style={{ fontSize: 14, margin: 0 }}>{p.title}</p>
+                      <p style={{ fontSize: 12, color: '#999', margin: 0 }}>
+                        ${(p.price / 100).toFixed(2)} · {p.stock} in stock · {p.status}
+                      </p>
+                    </div>
+                    <div style={{ display: 'flex', gap: 8 }}>
+                      <Link className="button-link" to={`/vendor/products/${p._id}/edit`}>Edit</Link>
+                      <button className="button-danger" onClick={() => handleDelete(p._id)} style={{ fontSize: 13, color: '#c0392b' }}>Delete</button>
+                    </div>
+                  </div>
+                ))}
               </div>
-            ))}
-          </div>
+            </section>
+          ))}
         </>
       )}
     </div>
