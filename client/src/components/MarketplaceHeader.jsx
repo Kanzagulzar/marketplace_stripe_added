@@ -17,6 +17,7 @@ export default function MarketplaceHeader() {
         MARKETPLACE
       </Link>
       <nav aria-label="Main navigation">
+        {isShopper && <Link to="/">Home</Link>}
         {user.role === 'vendor' && <Link to="/vendor/dashboard">Dashboard</Link>}
         {isShopper && <Link to="/products">Shop</Link>}
         {user.role === 'vendor' && <Link to="/vendor/orders">Sales orders</Link>}

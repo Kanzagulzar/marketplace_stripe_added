@@ -2,10 +2,12 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { getProducts } from '../../api/product.api';
+import { groupProductsByCategory } from '../../utils/productCategories';
 
 export default function BuyerLanding() {
   const { user } = useAuth();
   const [products, setProducts] = useState([]);
+  const productGroups = groupProductsByCategory(products);
 
   useEffect(() => {
     getProducts().then((res) => setProducts(res.data.slice(0, 3))).catch(() => setProducts([]));
@@ -62,19 +64,24 @@ export default function BuyerLanding() {
           </div>
           <Link to="/products">See all products →</Link>
         </div>
-        <div className="landing-product-row">
-          {products.length > 0 ? products.map((product, index) => (
-            <Link className={`landing-product-card landing-product-${index + 1}`} to={`/products/${product._id}`} key={product._id}>
-              <div className="landing-product-image">
-                {product.images?.[0] ? <img src={product.images[0]} alt={product.title} /> : <div className="visual-placeholder" />}
-              </div>
-              <p>{product.title}</p>
-              <span>${(product.price / 100).toFixed(2)}</span>
-            </Link>
-          )) : (
+        {productGroups.length > 0 ? productGroups.map((group) => (
+          <section className="landing-category-group" key={group.key}>
+            <h3 className="product-category-heading">{group.name}</h3>
+            <div className="landing-product-row">
+              {group.products.map((product) => (
+                <Link className="landing-product-card" to={`/products/${product._id}`} key={product._id}>
+                  <div className="landing-product-image">
+                    {product.images?.[0] ? <img src={product.images[0]} alt={product.title} /> : <div className="visual-placeholder" />}
+                  </div>
+                  <p>{product.title}</p>
+                  <span>${(product.price / 100).toFixed(2)}</span>
+                </Link>
+              ))}
+            </div>
+          </section>
+        )) : (
             <p className="landing-empty-state">New products from our sellers will appear here soon.</p>
-          )}
-        </div>
+        )}
       </section>
 
       <section className="landing-assurance">

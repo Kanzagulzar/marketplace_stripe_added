@@ -111,6 +111,9 @@ export default function ProductDetail() {
 
       <h1 style={{ fontSize: 20, fontWeight: 500, margin: '1rem 0 4px' }}>{product.title}</h1>
       <p style={{ fontSize: 16, fontWeight: 500, margin: '0 0 8px' }}>${(product.price / 100).toFixed(2)}</p>
+      {product.category?.trim() && (
+        <p className="product-detail-category">Category: {product.category.trim()}</p>
+      )}
       {/* <p style={{ fontSize: 13, color: '#666', margin: '0 0 1rem' }}>
         Sold by {product.vendorId?.storeName || product.vendorId?.name}
         {product.vendorId?.rating > 0 && (

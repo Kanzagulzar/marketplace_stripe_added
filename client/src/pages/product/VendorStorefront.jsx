@@ -3,6 +3,7 @@ import { useParams, Link } from 'react-router-dom';
 import { getVendorBySlug, getVendorBySlugForAdmin } from '../../api/vendor.api';
 import { getProducts } from '../../api/product.api';
 import { useAuth } from '../../context/AuthContext';
+import { groupProductsByCategory } from '../../utils/productCategories';
 
 export default function VendorStorefront() {
   const { slug } = useParams();
@@ -11,6 +12,7 @@ export default function VendorStorefront() {
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const productGroups = groupProductsByCategory(products);
 
   useEffect(() => {
     const loadVendor = user.role === 'admin' ? getVendorBySlugForAdmin : getVendorBySlug;
@@ -51,25 +53,30 @@ export default function VendorStorefront() {
 
       {products.length === 0 && <p style={{ fontSize: 14, color: '#666' }}>No products listed yet.</p>}
 
-      <div className="product-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))', gap: 12 }}>
-        {products.map((p) => (
-          <Link
-            key={p._id}
-            to={`/products/${p._id}`}
-            className="product-card"
-            style={{ border: '1px solid #e5e5e5', borderRadius: 10, overflow: 'hidden', textDecoration: 'none', color: 'inherit' }}
-          >
-            {p.images?.[0] && (
-              <img src={p.images[0]} alt={p.title} style={{ width: '100%', height: 120, objectFit: 'cover' }} />
-            )}
-            <div style={{ padding: 12 }}>
-              <span className="product-card-label">View product</span>
-              <p style={{ fontSize: 14, fontWeight: 500, margin: '0 0 4px' }}>{p.title}</p>
-              <p style={{ fontSize: 13, color: '#666', margin: 0 }}>${(p.price / 100).toFixed(2)}</p>
-            </div>
-          </Link>
-        ))}
-      </div>
+      {productGroups.map((group) => (
+        <section className="product-category-section" key={group.key}>
+          <h3 className="product-category-heading">{group.name}</h3>
+          <div className="product-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))', gap: 12 }}>
+            {group.products.map((p) => (
+              <Link
+                key={p._id}
+                to={`/products/${p._id}`}
+                className="product-card"
+                style={{ border: '1px solid #e5e5e5', borderRadius: 10, overflow: 'hidden', textDecoration: 'none', color: 'inherit' }}
+              >
+                {p.images?.[0] && (
+                  <img src={p.images[0]} alt={p.title} style={{ width: '100%', height: 120, objectFit: 'cover' }} />
+                )}
+                <div style={{ padding: 12 }}>
+                  <span className="product-card-label">View product</span>
+                  <p style={{ fontSize: 14, fontWeight: 500, margin: '0 0 4px' }}>{p.title}</p>
+                  <p style={{ fontSize: 13, color: '#666', margin: 0 }}>${(p.price / 100).toFixed(2)}</p>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </section>
+      ))}
     </div>
   );
 }
