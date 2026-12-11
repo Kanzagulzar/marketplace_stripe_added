@@ -316,6 +316,10 @@ input:focus, textarea:focus, select:focus { outline: 3px solid rgba(184, 144, 95
 .landing-section-heading { display: flex; align-items: end; justify-content: space-between; margin-bottom: 26px; }
 .landing-section-heading h2, .landing-assurance h2, .landing-closing h2 { margin: 7px 0 0; font-family: 'Playfair Display', Georgia, serif; font-size: clamp(1.8rem, 3vw, 2.65rem); }
 .landing-section-heading > a { color: #5b4c40; font-size: .78rem; font-weight: 700; }
+.landing-shop-group { margin-bottom: 30px; }
+.landing-shop-heading { margin: 0 0 14px; color: #5b4c40; font-family: 'Playfair Display', Georgia, serif; font-size: 1.35rem; }
+.landing-shop-heading a { color: inherit; text-decoration: none; }
+.landing-shop-heading a:hover { color: #a17a51; }
 .landing-product-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
 .landing-product-card { display: block; color: #302b26; text-decoration: none; }
 .landing-product-image { height: 250px; margin-bottom: 13px; overflow: hidden; border-radius: 18px; background: #eee3d5; }
