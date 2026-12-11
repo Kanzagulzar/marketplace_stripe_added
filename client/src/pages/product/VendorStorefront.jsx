@@ -29,18 +29,6 @@ export default function VendorStorefront() {
 
   return (
     <div className="storefront-page" style={{ maxWidth: 720, margin: '2rem auto', padding: '0 1rem' }}>
-      <header className="storefront-nav">
-        <Link
-          className="back-link"
-          to={user.role === 'admin' ? '/admin' : '/products'}
-          style={{ fontSize: 13, color: '#185fa5' }}
-        >
-          {user.role === 'admin' ? '← Back' : '← Back to products'}
-        </Link>
-        <span>Seller storefront</span>
-      </header>
-      <Link className="back-link" to="/" style={{ fontSize: 13, color: '#185fa5' }}>← Back to marketplace</Link>
-
       <section className="storefront-hero" style={{ marginTop: '1rem', marginBottom: '2rem' }}>
         <div className="storefront-hero-copy">
           <span className="eyebrow">Independent seller</span>

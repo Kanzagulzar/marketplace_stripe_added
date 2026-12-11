@@ -9,7 +9,7 @@ router.get('/me', auth, roleCheck('vendor'), ctrl.getMyVendorProfile);
 router.get('/onboarding-link', auth, roleCheck('vendor'), ctrl.getOnboardingLink); // new
 router.get('/onboarding-status', auth, roleCheck('vendor'), ctrl.checkOnboardingStatus); // new
 router.get('/admin/store/:slug', auth, roleCheck('admin'), ctrl.getVendorBySlugForAdmin);
-router.get('/stores', auth, roleCheck('buyer'), ctrl.listPublicVendors);
+router.get('/stores', auth, roleCheck('buyer', 'vendor'), ctrl.listPublicVendors);
 router.get('/store/:slug', ctrl.getVendorBySlug);
 
 router.get('/', auth, roleCheck('admin'), ctrl.listVendors);

@@ -2,6 +2,7 @@ import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { CartProvider } from './context/CartContext';
 import ProtectedRoute from './components/ProtectedRoute';
+import MarketplaceHeader from './components/MarketplaceHeader';
 import OrderDetail from './pages/product/OrderDetail';
 
 import Login from './pages/auth/Login';
@@ -33,10 +34,10 @@ function AppRoutes() {
       <Route path="/unauthorized" element={<Unauthorized />} />
 
       <Route path="/" element={<ProtectedRoute><RoleHome /></ProtectedRoute>} />
-      <Route path="/products" element={<ProtectedRoute allowedRoles={['buyer']}><Home /></ProtectedRoute>} />
+      <Route path="/products" element={<ProtectedRoute allowedRoles={['buyer', 'vendor']}><Home /></ProtectedRoute>} />
       <Route path="/products/:id" element={<ProtectedRoute><ProductDetail /></ProtectedRoute>} />
       <Route path="/cart" element={<ProtectedRoute><Cart /></ProtectedRoute>} />
-<Route path="/orders/:orderId" element={<ProtectedRoute allowedRoles={['buyer']}><OrderDetail /></ProtectedRoute>} />
+<Route path="/orders/:orderId" element={<ProtectedRoute allowedRoles={['buyer', 'vendor']}><OrderDetail /></ProtectedRoute>} />
       <Route path="/vendor/dashboard" element={<ProtectedRoute allowedRoles={['vendor']}><VendorDashboard /></ProtectedRoute>} />
       <Route path="/vendor/onboarding" element={<ProtectedRoute allowedRoles={['vendor']}><VendorOnboarding /></ProtectedRoute>} />
       <Route path="/vendor/onboarding/complete" element={<ProtectedRoute allowedRoles={['vendor']}><OnboardingComplete /></ProtectedRoute>} />
@@ -46,8 +47,8 @@ function AppRoutes() {
 <Route path="/store/:slug" element={<ProtectedRoute><VendorStorefront /></ProtectedRoute>} />
 
       <Route path="/vendor/products/:id/edit" element={<ProtectedRoute allowedRoles={['vendor']}><ProductForm /></ProtectedRoute>} />
-<Route path="/checkout" element={<ProtectedRoute allowedRoles={['buyer']}><Checkout /></ProtectedRoute>} />
-<Route path="/orders" element={<ProtectedRoute allowedRoles={['buyer']}><Orders /></ProtectedRoute>} />
+<Route path="/checkout" element={<ProtectedRoute allowedRoles={['buyer', 'vendor']}><Checkout /></ProtectedRoute>} />
+<Route path="/orders" element={<ProtectedRoute allowedRoles={['buyer', 'vendor']}><Orders /></ProtectedRoute>} />
 <Route path="/vendor/orders" element={<ProtectedRoute allowedRoles={['vendor']}><VendorOrders /></ProtectedRoute>} />
       <Route element={<ProtectedRoute allowedRoles={['admin']}><AdminLayout /></ProtectedRoute>}>
         <Route path="/admin" element={<AdminDashboard />} />
@@ -65,6 +66,7 @@ export default function App() {
       <AuthProvider>
         <CartProvider>
           <div className="app-shell">
+            <MarketplaceHeader />
             <AppRoutes />
           </div>
         </CartProvider>
