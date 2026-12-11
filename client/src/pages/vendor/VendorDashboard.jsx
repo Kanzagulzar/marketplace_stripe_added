@@ -94,7 +94,7 @@ export default function VendorDashboard() {
                   </p>
                 </div>
                 <div style={{ display: 'flex', gap: 8 }}>
-                  <Link to={`/vendor/products/${p._id}/edit`} style={{ fontSize: 13, color: '#185fa5' }}>Edit</Link>
+                  <Link className="button-link" to={`/vendor/products/${p._id}/edit`}>Edit</Link>
                   <button className="button-danger" onClick={() => handleDelete(p._id)} style={{ fontSize: 13, color: '#c0392b' }}>Delete</button>
                 </div>
               </div>
