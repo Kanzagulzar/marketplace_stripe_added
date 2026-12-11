@@ -2,15 +2,36 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { getProducts } from '../../api/product.api';
-import { groupProductsByCategory } from '../../utils/productCategories';
+
+function groupProductsByShop(products) {
+  const shops = new Map();
+
+  for (const product of products) {
+    const vendor = product.vendorId;
+    const name = vendor?.storeName || vendor?.name || 'Marketplace';
+    const key = vendor?._id?.toString() || name.trim().toLowerCase();
+    const shop = shops.get(key);
+
+    if (shop) {
+      shop.products.push(product);
+    } else {
+      shops.set(key, { key, name, slug: vendor?.storeSlug, products: [product] });
+    }
+  }
+
+  return Array.from(shops.values());
+}
 
 export default function BuyerLanding() {
   const { user } = useAuth();
   const [products, setProducts] = useState([]);
-  const productGroups = groupProductsByCategory(products);
+  const shopGroups = groupProductsByShop(products);
+  const heroProducts = shopGroups
+    .slice(0, 3)
+    .map((shop) => shop.products[0]);
 
   useEffect(() => {
-    getProducts().then((res) => setProducts(res.data.slice(0, 3))).catch(() => setProducts([]));
+    getProducts().then((res) => setProducts(res.data)).catch(() => setProducts([]));
   }, []);
 
   return (
@@ -31,18 +52,18 @@ export default function BuyerLanding() {
 
         <div className="landing-visual" aria-label="Featured marketplace products">
           <div className="visual-label">New arrivals</div>
-          {products[0]?.images?.[0] ? (
-            <img className="visual-main" src={products[0].images[0]} alt={products[0].title} />
+          {heroProducts[0]?.images?.[0] ? (
+            <img className="visual-main" src={heroProducts[0].images[0]} alt={heroProducts[0].title} />
           ) : (
             <div className="visual-placeholder visual-main" />
           )}
-          {products[1]?.images?.[0] ? (
-            <img className="visual-small visual-small-top" src={products[1].images[0]} alt={products[1].title} />
+          {heroProducts[1]?.images?.[0] ? (
+            <img className="visual-small visual-small-top" src={heroProducts[1].images[0]} alt={heroProducts[1].title} />
           ) : (
             <div className="visual-placeholder visual-small visual-small-top" />
           )}
-          {products[2]?.images?.[0] ? (
-            <img className="visual-small visual-small-bottom" src={products[2].images[0]} alt={products[2].title} />
+          {heroProducts[2]?.images?.[0] ? (
+            <img className="visual-small visual-small-bottom" src={heroProducts[2].images[0]} alt={heroProducts[2].title} />
           ) : (
             <div className="visual-placeholder visual-small visual-small-bottom" />
           )}
@@ -64,11 +85,13 @@ export default function BuyerLanding() {
           </div>
           <Link to="/products">See all products →</Link>
         </div>
-        {productGroups.length > 0 ? productGroups.map((group) => (
-          <section className="landing-category-group" key={group.key}>
-            <h3 className="product-category-heading">{group.name}</h3>
+        {shopGroups.length > 0 ? shopGroups.map((shop) => (
+          <section className="landing-shop-group" key={shop.key}>
+            <h3 className="landing-shop-heading">
+              {shop.slug ? <Link to={`/store/${shop.slug}`}>{shop.name}</Link> : shop.name}
+            </h3>
             <div className="landing-product-row">
-              {group.products.map((product) => (
+              {shop.products.map((product) => (
                 <Link className="landing-product-card" to={`/products/${product._id}`} key={product._id}>
                   <div className="landing-product-image">
                     {product.images?.[0] ? <img src={product.images[0]} alt={product.title} /> : <div className="visual-placeholder" />}
