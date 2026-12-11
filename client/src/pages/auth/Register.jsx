@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import AuthLayout from '../../components/AuthLayout';
 
 export default function Register() {
   const { register } = useAuth();
@@ -27,54 +28,70 @@ export default function Register() {
   };
 
   return (
-    <div style={{ maxWidth: 380, margin: '3rem auto', padding: '0 1rem' }}>
-      <h1 style={{ fontSize: 20, fontWeight: 500, marginBottom: '1rem' }}>Create an account</h1>
+    <AuthLayout
+      eyebrow="A good place to start"
+      heading="Find your kind of lovely."
+      description="Join a community of independent sellers and curious shoppers, all in one thoughtful little marketplace."
+      footer={<p className="auth-switch">Already have an account? <Link to="/login">Log in <span aria-hidden="true">→</span></Link></p>}
+    >
+      <div className="auth-heading">
+        <span className="auth-eyebrow">Join the marketplace</span>
+        <h2>Create an account</h2>
+        <p>It only takes a moment to get started.</p>
+      </div>
 
-      <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-        <input
-          name="name"
-          placeholder="Full name"
-          value={form.name}
-          onChange={handleChange}
-          required
-          style={{ padding: 10, fontSize: 14 }}
-        />
-        <input
-          name="email"
-          type="email"
-          placeholder="Email"
-          value={form.email}
-          onChange={handleChange}
-          required
-          style={{ padding: 10, fontSize: 14 }}
-        />
-        <input
-          name="password"
-          type="password"
-          placeholder="Password (min 8 characters)"
-          value={form.password}
-          onChange={handleChange}
-          minLength={8}
-          required
-          style={{ padding: 10, fontSize: 14 }}
-        />
+      <form className="auth-form" onSubmit={handleSubmit}>
+        <label className="auth-field">
+          <span>Full name</span>
+          <input
+            name="name"
+            autoComplete="name"
+            placeholder="Your name"
+            value={form.name}
+            onChange={handleChange}
+            required
+          />
+        </label>
+        <label className="auth-field">
+          <span>Email address</span>
+          <input
+            name="email"
+            type="email"
+            autoComplete="email"
+            placeholder="you@example.com"
+            value={form.email}
+            onChange={handleChange}
+            required
+          />
+        </label>
+        <label className="auth-field">
+          <span>Password</span>
+          <input
+            name="password"
+            type="password"
+            autoComplete="new-password"
+            placeholder="At least 8 characters"
+            value={form.password}
+            onChange={handleChange}
+            minLength={8}
+            required
+          />
+        </label>
+        <label className="auth-field">
+          <span>Account type</span>
+          <select name="role" value={form.role} onChange={handleChange}>
+            <option value="buyer">Shopper</option>
+            <option value="vendor">Seller</option>
+          </select>
+        </label>
 
-        <label style={{ fontSize: 13, color: '#666' }}>Account type</label>
-        <select name="role" value={form.role} onChange={handleChange} style={{ padding: 10, fontSize: 14 }}>
-          <option value="buyer">Buyer</option>
-          <option value="vendor">Vendor</option>
-        </select>
+        {error && <p className="auth-error" role="alert">{error}</p>}
 
-        {error && <p style={{ fontSize: 13, color: '#c0392b' }}>{error}</p>}
-
-        <button type="submit" disabled={loading} style={{ padding: 12, fontSize: 14, marginTop: 8 }}>
-          {loading ? 'Creating account...' : 'Register'}
+        <button className="auth-submit" type="submit" disabled={loading}>
+          {loading ? 'Creating account...' : 'Create account'}
+          {!loading && <span aria-hidden="true">→</span>}
         </button>
       </form>
-
-      <p style={{ fontSize: 13, color: '#666', marginTop: '1rem' }}>
-        Already have an account? <Link to="/login">Log in</Link>
-      </p>
-    </div>
+    </AuthLayout>
   );
 }
