@@ -65,12 +65,10 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
-import { useCart } from '../../context/CartContext';
 import { listPublicVendors } from '../../api/vendor.api';
 
 export default function Home() {
-  const { user, logout } = useAuth();
-  const { items } = useCart();
+  const { user } = useAuth();
   const [shops, setShops] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -96,33 +94,10 @@ export default function Home() {
 
   return (
     <div className="marketplace-page" style={{ maxWidth: 720, margin: '2rem auto', padding: '0 1rem' }}>
-      <div className="marketplace-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
-        <div>
-          <h1 style={{ fontSize: 20, fontWeight: 500, margin: 0 }}>Welcome, {user.name}</h1>
-          <p style={{ fontSize: 13, color: '#666', margin: 0 }}>Role: {user.role}</p>
-        </div>
-        <div className="nav-actions" style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
-          <Link to="/" style={{ fontSize: 14, color: '#185fa5' }}>Home</Link>
-          <Link to="/cart" style={{ fontSize: 14, color: '#185fa5' }}>
-            Cart {items.length > 0 && `(${items.reduce((sum, i) => sum + i.qty, 0)})`}
-          </Link>
-          {user.role === 'buyer' && (
-            <Link to="/orders" style={{ fontSize: 14, color: '#185fa5' }}>
-              Orders
-            </Link>
-          )}
-          <button onClick={logout} style={{ padding: '8px 16px', fontSize: 14 }}>Log out</button>
-        </div>
+      <div className="marketplace-header" style={{ marginBottom: '1.5rem' }}>
+        <h1 style={{ fontSize: 20, fontWeight: 500, margin: 0 }}>Welcome, {user.name}</h1>
+        <p style={{ fontSize: 13, color: '#666', margin: 0 }}>Role: {user.role}</p>
       </div>
-
-      {user.role === 'vendor' && (
-        <Link to="/vendor/dashboard" style={{ fontSize: 14, color: '#185fa5' }}>Go to vendor dashboard</Link>
-      )}
-
-      {user.role === 'admin' && (
-        <Link to="/admin" style={{ fontSize: 14, color: '#185fa5' }}>Go to admin panel</Link>
-      )}
-
       <div className="section-heading">
         <div>
           <span className="eyebrow">Meet the sellers</span>

@@ -45,15 +45,11 @@ export default function VendorDashboard() {
 
   return (
     <div style={{ maxWidth: 600, margin: '2rem auto', padding: '0 1rem' }}>
-      <Link className="back-link" to="/" style={{ fontSize: 13, color: '#185fa5' }}>← Back to marketplace</Link>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
   <h1 style={{ fontSize: 20, fontWeight: 500, margin: 0 }}>{vendor.storeName}</h1>
   {vendor.status === 'approved' && (
     <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
-      <Link to="/vendor/orders" style={{ fontSize: 14, color: '#185fa5' }}>
-        Orders
-      </Link>
-      <Link to="/vendor/products/new" style={{ fontSize: 14, padding: '8px 14px', border: '1px solid #ccc', borderRadius: 6 }}>
+      <Link className="button-link" to="/vendor/products/new">
         + New product
       </Link>
     </div>

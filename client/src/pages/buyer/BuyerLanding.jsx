@@ -1,32 +1,18 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
-import { useCart } from '../../context/CartContext';
 import { getProducts } from '../../api/product.api';
 
 export default function BuyerLanding() {
-  const { user, logout } = useAuth();
-  const { items } = useCart();
+  const { user } = useAuth();
   const [products, setProducts] = useState([]);
 
   useEffect(() => {
     getProducts().then((res) => setProducts(res.data.slice(0, 3))).catch(() => setProducts([]));
   }, []);
 
-  const cartCount = items.reduce((sum, item) => sum + item.qty, 0);
-
   return (
     <main className="buyer-landing">
-      <header className="landing-nav">
-        <Link className="brand" to="/">MARKETPLACE</Link>
-        <nav>
-          <Link to="/products">Shop</Link>
-          <Link to="/orders">Orders</Link>
-          <Link to="/cart">Cart{cartCount > 0 ? ` (${cartCount})` : ''}</Link>
-          <button onClick={logout}>Log out</button>
-        </nav>
-      </header>
-
       <section className="landing-hero">
         <div className="landing-copy">
           <span className="eyebrow">Thoughtfully chosen</span>
