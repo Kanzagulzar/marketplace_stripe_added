@@ -1,6 +1,7 @@
 const Order = require('../models/Order');
 const Product = require('../models/Product');
 const Vendor = require('../models/Vendor');
+const VendorMembership = require('../models/VendorMembership');
 const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY);
 const { randomUUID } = require('crypto');
 
@@ -142,9 +143,12 @@ exports.getOrderById = async (req, res) => {
     const isOwner = order.buyerId.toString() === req.user._id.toString();
     const isAdmin = req.user.role === 'admin';
     let isVendorOwner = false;
-    if (req.user.role === 'vendor') {
-      const vendor = await Vendor.findOne({ userId: req.user._id });
-      isVendorOwner = vendor && order.vendorId.toString() === vendor._id.toString();
+    if (!isOwner && !isAdmin) {
+      const ownedVendor = await Vendor.exists({ _id: order.vendorId, userId: req.user._id });
+      const membership = ownedVendor
+        ? null
+        : await VendorMembership.exists({ vendorId: order.vendorId, userId: req.user._id });
+      isVendorOwner = Boolean(ownedVendor || membership);
     }
 
     if (!isOwner && !isAdmin && !isVendorOwner) {
@@ -169,10 +173,7 @@ exports.getAllOrdersAdmin = async (req, res) => {
 
 exports.getVendorOrders = async (req, res) => {
   try {
-    const vendor = await Vendor.findOne({ userId: req.user._id });
-    if (!vendor) return res.status(403).json({ error: 'No vendor profile' });
-
-    const orders = await Order.find({ vendorId: vendor._id }).sort('-createdAt');
+    const orders = await Order.find({ vendorId: req.vendor._id }).sort('-createdAt');
     res.json(orders);
   } catch (err) {
     console.error(err);
@@ -185,8 +186,8 @@ exports.markShipped = async (req, res) => {
     const order = await Order.findById(req.params.orderId);
     if (!order) return res.status(404).json({ error: 'Order not found' });
 
-    const vendor = await Vendor.findOne({ userId: req.user._id });
-    if (!vendor || order.vendorId.toString() !== vendor._id.toString()) {
+    const vendor = req.vendor;
+    if (order.vendorId.toString() !== vendor._id.toString()) {
       return res.status(403).json({ error: 'Not your order' });
     }
     if (!vendor.payoutsEnabled) {

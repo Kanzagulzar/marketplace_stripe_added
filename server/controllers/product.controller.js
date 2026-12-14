@@ -1,5 +1,4 @@
 const Product = require('../models/Product');
-const Vendor = require('../models/Vendor');
 const cloudinary = require('../config/cloudinary');
 
 exports.uploadImage = async (req, res) => {
@@ -56,10 +55,7 @@ exports.getProductById = async (req, res) => {
 
 exports.getMyProducts = async (req, res) => {
   try {
-    const vendor = await Vendor.findOne({ userId: req.user._id });
-    if (!vendor) return res.status(403).json({ error: 'No vendor profile — create one first' });
-
-    const products = await Product.find({ vendorId: vendor._id }).sort('-createdAt');
+    const products = await Product.find({ vendorId: req.vendor._id }).sort('-createdAt');
     res.json(products);
   } catch (err) {
     console.error(err);
@@ -69,15 +65,13 @@ exports.getMyProducts = async (req, res) => {
 
 exports.createProduct = async (req, res) => {
   try {
-    const vendor = await Vendor.findOne({ userId: req.user._id });
-    if (!vendor) return res.status(403).json({ error: 'No vendor profile — create one first' });
-    if (vendor.status !== 'approved') {
+    if (req.vendor.status !== 'approved') {
       return res.status(403).json({ error: 'Vendor account pending approval' });
     }
 
     const { title, description, price, stock, images, category, status } = req.body;
     const product = await Product.create({
-      vendorId: vendor._id,
+      vendorId: req.vendor._id,
       title, description, price, stock, images, category, status
     });
 
@@ -91,14 +85,17 @@ exports.createProduct = async (req, res) => {
 
 exports.updateProduct = async (req, res) => {
   try {
-    const vendor = await Vendor.findOne({ userId: req.user._id });
     const product = await Product.findById(req.params.id);
     if (!product) return res.status(404).json({ error: 'Product not found' });
-    if (!vendor || product.vendorId.toString() !== vendor._id.toString()) {
+    if (product.vendorId.toString() !== req.vendor._id.toString()) {
       return res.status(403).json({ error: 'Not your product' });
     }
 
-    Object.assign(product, req.body);
+    for (const field of ['title', 'description', 'price', 'stock', 'images', 'category', 'status']) {
+      if (Object.prototype.hasOwnProperty.call(req.body, field)) {
+        product[field] = req.body[field];
+      }
+    }
     await product.save();
     res.json(product);
   } catch (err) {
@@ -109,10 +106,9 @@ exports.updateProduct = async (req, res) => {
 
 exports.deleteProduct = async (req, res) => {
   try {
-    const vendor = await Vendor.findOne({ userId: req.user._id });
     const product = await Product.findById(req.params.id);
     if (!product) return res.status(404).json({ error: 'Product not found' });
-    if (!vendor || product.vendorId.toString() !== vendor._id.toString()) {
+    if (product.vendorId.toString() !== req.vendor._id.toString()) {
       return res.status(403).json({ error: 'Not your product' });
     }
 

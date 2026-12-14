@@ -1,4 +1,6 @@
 const Vendor = require('../models/Vendor');
+const VendorMembership = require('../models/VendorMembership');
+const User = require('../models/User');
 const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY);
 const clientOrigins = require('../config/clientOrigins');
 const stripeConnectCountries = require('../../shared/stripeConnectCountries.json');
@@ -62,6 +64,11 @@ exports.createVendorProfile = async (req, res) => {
   try {
     const { storeName, country } = req.body;
     const userId = req.user._id;
+    const membership = await VendorMembership.findOne({ userId });
+    if (membership) {
+      return res.status(409).json({ error: 'You already have access to a shop' });
+    }
+
     const countryCode = normalizeCountryCode(country);
     if (!countryCode) {
       return res.status(400).json({ error: 'Select a supported country' });
@@ -97,9 +104,6 @@ exports.createVendorProfile = async (req, res) => {
       status: 'pending'
     });
 
-    req.user.role = 'vendor';
-    await req.user.save();
-
     res.status(201).json(vendor);
   } catch (err) {
     console.error('Vendor profile creation failed:', err);
@@ -112,8 +116,7 @@ exports.createVendorProfile = async (req, res) => {
 //hi
 exports.getOnboardingLink = async (req, res) => {
   try {
-    const vendor = await Vendor.findOne({ userId: req.user._id });
-    if (!vendor) return res.status(404).json({ error: 'Vendor profile not found' });
+    const vendor = req.vendor;
 
     // Backfill: older vendor records created before Stripe integration existed
     // won't have a stripeAccountId yet — create one now if missing.
@@ -145,8 +148,7 @@ exports.getOnboardingLink = async (req, res) => {
 // Called when Stripe redirects back — checks if onboarding actually finished
 exports.checkOnboardingStatus = async (req, res) => {
   try {
-    const vendor = await Vendor.findOne({ userId: req.user._id });
-    if (!vendor) return res.status(404).json({ error: 'Vendor profile not found' });
+    const vendor = req.vendor;
 
     const account = await stripe.accounts.retrieve(vendor.stripeAccountId);
 
@@ -167,12 +169,124 @@ exports.checkOnboardingStatus = async (req, res) => {
 
 exports.getMyVendorProfile = async (req, res) => {
   try {
-    const vendor = await Vendor.findOne({ userId: req.user._id });
-    if (!vendor) return res.status(404).json({ error: 'No vendor profile found' });
-    res.json(vendor);
+    const profile = req.vendor.toObject();
+    profile.membershipRole = req.vendorRole;
+    if (req.vendorRole !== 'owner') delete profile.stripeAccountId;
+    res.json(profile);
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: 'Failed to fetch vendor profile' });
+  }
+};
+
+exports.listVendorMembers = async (req, res) => {
+  try {
+    const vendor = await Vendor.findById(req.vendor._id).populate('userId', 'name email');
+    if (!vendor) return res.status(404).json({ error: 'Shop profile not found' });
+    const memberships = await VendorMembership.find({ vendorId: req.vendor._id })
+      .populate('userId', 'name email')
+      .sort('createdAt');
+
+    const members = [];
+    if (vendor.userId) {
+      members.push({
+        id: vendor.userId._id.toString(),
+        name: vendor.userId.name,
+        email: vendor.userId.email,
+        role: 'owner'
+      });
+    }
+
+    for (const membership of memberships) {
+      if (!membership.userId) continue;
+      members.push({
+        id: membership._id.toString(),
+        name: membership.userId.name,
+        email: membership.userId.email,
+        role: membership.role
+      });
+    }
+
+    res.json({ members });
+  } catch (err) {
+    console.error('Failed to fetch shop members:', err);
+    res.status(500).json({ error: 'Failed to fetch shop members' });
+  }
+};
+
+exports.addVendorMember = async (req, res) => {
+  try {
+    const email = typeof req.body.email === 'string' ? req.body.email.trim().toLowerCase() : '';
+    const { role } = req.body;
+    if (!email) return res.status(400).json({ error: 'Enter the email of an existing account' });
+    if (!['co-owner', 'manager'].includes(role)) {
+      return res.status(400).json({ error: 'Choose co-owner or manager' });
+    }
+    if (req.vendorRole === 'co-owner' && role !== 'manager') {
+      return res.status(403).json({ error: 'Co-owners can add managers only' });
+    }
+
+    const user = await User.findOne({ email }).select('name email');
+    if (!user) {
+      return res.status(404).json({ error: 'No account found for this email. Ask them to register first.' });
+    }
+    if (user._id.toString() === req.vendor.userId.toString()) {
+      return res.status(400).json({ error: 'The shop owner is already a member' });
+    }
+
+    const [ownedVendor, existingMembership] = await Promise.all([
+      Vendor.exists({ userId: user._id }),
+      VendorMembership.findOne({ userId: user._id })
+    ]);
+    if (ownedVendor || existingMembership) {
+      return res.status(409).json({ error: 'This user already owns or belongs to a shop' });
+    }
+
+    let membership;
+    try {
+      membership = await VendorMembership.create({
+        vendorId: req.vendor._id,
+        userId: user._id,
+        role,
+        addedBy: req.user._id
+      });
+    } catch (err) {
+      if (err.code === 11000) {
+        return res.status(409).json({ error: 'This user already belongs to a shop' });
+      }
+      throw err;
+    }
+
+    res.status(201).json({
+      member: {
+        id: membership._id.toString(),
+        name: user.name,
+        email: user.email,
+        role: membership.role
+      }
+    });
+  } catch (err) {
+    console.error('Failed to add shop member:', err);
+    res.status(500).json({ error: 'Failed to add shop member' });
+  }
+};
+
+exports.removeVendorMember = async (req, res) => {
+  try {
+    const membership = await VendorMembership.findOne({
+      _id: req.params.memberId,
+      vendorId: req.vendor._id
+    });
+    if (!membership) return res.status(404).json({ error: 'Shop member not found' });
+    if (req.vendorRole === 'co-owner' && membership.role !== 'manager') {
+      return res.status(403).json({ error: 'Co-owners can remove managers only' });
+    }
+
+    await membership.deleteOne();
+    res.json({ message: 'Shop member removed' });
+  } catch (err) {
+    console.error('Failed to remove shop member:', err);
+    res.status(500).json({ error: 'Failed to remove shop member' });
   }
 };
 
