@@ -1,11 +1,14 @@
 import { useState, useEffect } from 'react';
 import { Link, useParams, useNavigate } from 'react-router-dom';
 import { createProduct, updateProduct, getProductById, uploadProductImage } from '../../api/product.api';
+import { useAuth } from '../../context/AuthContext';
 
 export default function ProductForm() {
+  const { user } = useAuth();
   const { id } = useParams();
   const navigate = useNavigate();
   const isEditing = Boolean(id);
+  const canManageBusinessAccount = ['owner', 'co-owner'].includes(user?.vendorRole);
 
   const [form, setForm] = useState({
     title: '', description: '', price: '', stock: '', category: '', status: 'draft'
@@ -85,40 +88,45 @@ export default function ProductForm() {
 
   return (
     <main className="product-form-page">
-      <Link className="back-link" to="/vendor/dashboard">← Back to dashboard</Link>
-      <div className="product-form-heading">
-        <span className="eyebrow">Vendor workspace</span>
-        <h1>{isEditing ? 'Edit product' : 'New product'}</h1>
-        <p>Manage your product details and images.</p>
+      <Link className="back-link" to="/vendor/dashboard">← Back to shop dashboard</Link>
+      <div className="product-form-heading product-form-heading-actions">
+        <div>
+          <span className="eyebrow">Catalogue</span>
+          <h1>{isEditing ? 'Edit product' : 'New product'}</h1>
+          <p>Add what you sell, set the price and stock, then upload a photo.</p>
+        </div>
+        {canManageBusinessAccount && (
+          <Link className="button-link" to="/vendor/business-accounts">Add business account</Link>
+        )}
       </div>
 
       <form className="product-form-layout" onSubmit={handleSubmit}>
         <section className="product-form-panel">
           <div className="product-form-panel-heading">
             <h2>Product details</h2>
-            <p>Enter the information customers will see.</p>
+            <p>Buyers see these details on the product page and in search.</p>
           </div>
 
           <div className="product-fields-grid">
             <label className="product-form-field">
               <span>Title</span>
-              <input id="product-title" name="title" placeholder="Title" value={form.title} onChange={handleChange} required />
+              <input id="product-title" name="title" placeholder="e.g. Hand-thrown ceramic mug" value={form.title} onChange={handleChange} required />
             </label>
             <label className="product-form-field">
               <span>Category</span>
-              <input id="product-category" name="category" placeholder="Category" value={form.category} onChange={handleChange} />
+              <input id="product-category" name="category" placeholder="e.g. Home decor" value={form.category} onChange={handleChange} />
             </label>
             <label className="product-form-field">
               <span>Price (USD)</span>
-              <input id="product-price" name="price" type="number" step="0.01" min="0" placeholder="Price (USD)" value={form.price} onChange={handleChange} required />
+              <input id="product-price" name="price" type="number" step="0.01" min="0" placeholder="0.00" value={form.price} onChange={handleChange} required />
             </label>
             <label className="product-form-field">
               <span>Stock</span>
-              <input id="product-stock" name="stock" type="number" min="0" placeholder="Stock" value={form.stock} onChange={handleChange} required />
+              <input id="product-stock" name="stock" type="number" min="0" placeholder="e.g. 12" value={form.stock} onChange={handleChange} required />
             </label>
             <label className="product-form-field product-form-field-wide">
               <span>Description</span>
-              <textarea id="product-description" name="description" placeholder="Description" value={form.description} onChange={handleChange} rows={5} />
+              <textarea id="product-description" name="description" placeholder="Materials, size, what it is made of, delivery time..." value={form.description} onChange={handleChange} rows={5} />
             </label>
             <label className="product-form-field product-form-field-wide">
               <span>Status</span>
@@ -147,8 +155,7 @@ export default function ProductForm() {
               <img src={images[0]} alt={form.title ? `${form.title} preview` : 'Product preview'} />
             ) : (
               <div className="product-image-placeholder">
-                <span aria-hidden="true">＋</span>
-                <p>Product image preview</p>
+                <p>Product image preview<small>Your photo appears here</small></p>
               </div>
             )}
           </div>
@@ -182,6 +189,13 @@ export default function ProductForm() {
           {uploading && <p className="product-image-uploading">Uploading image...</p>}
         </aside>
       </form>
+
+      {!isEditing && (
+        <section className="product-form-recently-added">
+          <h2>Recently added</h2>
+          <p>New products will appear in your shop after you create them.</p>
+        </section>
+      )}
     </main>
   );
 }

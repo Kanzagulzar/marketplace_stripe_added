@@ -122,7 +122,14 @@ export default function BuyerLanding() {
       <section className="landing-closing">
         <span className="eyebrow">Your next favourite is waiting</span>
         <h2>Take a look around.</h2>
-        <Link className="landing-cta" to="/products">Start shopping <span>→</span></Link>
+        <div className="landing-closing-actions">
+          <Link className="landing-cta" to="/products">Start shopping <span>→</span></Link>
+          {user.role === 'buyer' && !user.hasVendorProfile && (
+            <Link className="landing-cta landing-cta-secondary" to="/vendor/onboarding">
+              Become a seller <span>→</span>
+            </Link>
+          )}
+        </div>
       </section>
     </main>
   );

@@ -1,5 +1,7 @@
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
+const Vendor = require('../models/Vendor');
+const VendorMembership = require('../models/VendorMembership');
 
 const generateToken = (id) => jwt.sign({ id }, process.env.JWT_SECRET, { expiresIn: '7d' });
 
@@ -15,6 +17,23 @@ const COOKIE_OPTIONS = {
   sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'strict', // 'none' allows cross-site cookies
   maxAge: 7 * 24 * 60 * 60 * 1000
 };
+
+async function serializeUser(user) {
+  const [ownedVendor, membership] = await Promise.all([
+    Vendor.exists({ userId: user._id }),
+    VendorMembership.findOne({ userId: user._id }).select('role')
+  ]);
+  const hasVendorProfile = Boolean(ownedVendor || membership);
+
+  return {
+    id: user._id,
+    name: user.name,
+    email: user.email,
+    role: user.role,
+    hasVendorProfile,
+    vendorRole: ownedVendor ? 'owner' : membership?.role || (user.role === 'vendor' ? 'owner' : null)
+  };
+}
 
 exports.register = async (req, res) => {
   try {
@@ -34,7 +53,7 @@ exports.register = async (req, res) => {
     res.cookie('token', token, COOKIE_OPTIONS);
 
     res.status(201).json({
-      user: { id: user._id, name: user.name, email: user.email, role: user.role }
+      user: await serializeUser(user)
     });
   } catch (err) {
     console.error(err);
@@ -55,7 +74,7 @@ exports.login = async (req, res) => {
     res.cookie('token', token, COOKIE_OPTIONS);
 
     res.json({
-      user: { id: user._id, name: user.name, email: user.email, role: user.role }
+      user: await serializeUser(user)
     });
   } catch (err) {
     console.error(err);
@@ -69,7 +88,12 @@ exports.logout = (req, res) => {
 };
 
 exports.getMe = async (req, res) => {
-  res.json({ user: req.user });
+  try {
+    res.json({ user: await serializeUser(req.user) });
+  } catch (err) {
+    console.error('Failed to fetch current user:', err);
+    res.status(500).json({ error: 'Failed to fetch current user' });
+  }
 };
 
 exports.listUsers = async (req, res) => {

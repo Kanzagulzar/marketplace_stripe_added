@@ -8,7 +8,8 @@ export default function MarketplaceHeader() {
 
   if (!user) return null;
 
-  const isShopper = user.role === 'buyer' || user.role === 'vendor';
+  const isVendor = user.role === 'vendor' || user.hasVendorProfile;
+  const isShopper = user.role === 'buyer' || user.role === 'vendor' || user.hasVendorProfile;
   const cartCount = items.reduce((sum, item) => sum + item.qty, 0);
 
   return (
@@ -18,10 +19,10 @@ export default function MarketplaceHeader() {
       </Link>
       <nav aria-label="Main navigation">
         {isShopper && <Link to="/">Home</Link>}
-        {user.role === 'vendor' && <Link to="/vendor/dashboard">Dashboard</Link>}
+        {isVendor && <Link to="/vendor/dashboard">Dashboard</Link>}
         {isShopper && <Link to="/products">Shop</Link>}
-        {user.role === 'vendor' && <Link to="/vendor/orders">Sales orders</Link>}
-        {isShopper && <Link to="/orders">{user.role === 'vendor' ? 'My orders' : 'Orders'}</Link>}
+        {isVendor && <Link to="/vendor/orders">Sales orders</Link>}
+        {isShopper && <Link to="/orders">{isVendor ? 'My orders' : 'Orders'}</Link>}
         {isShopper && <Link to="/cart">Cart{cartCount > 0 ? ` (${cartCount})` : ''}</Link>}
         {user.role === 'admin' && <Link to="/admin">Admin</Link>}
         <button onClick={logout}>Log out</button>

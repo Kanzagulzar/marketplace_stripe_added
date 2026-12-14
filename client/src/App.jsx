@@ -14,6 +14,7 @@ import ProductDetail from './pages/product/ProductDetail';
 import ProductForm from './pages/product/ProductForm';
 import Cart from './pages/product/Cart';
 import VendorDashboard from './pages/vendor/VendorDashboard';
+import AddBusinessAccount from './pages/vendor/AddBusinessAccount';
 import VendorOnboarding from './pages/vendor/VendorOnboarding';
 import OnboardingComplete from './pages/vendor/OnboardingComplete';
 import OnboardingRefresh from './pages/vendor/OnboardingRefresh';
@@ -39,9 +40,10 @@ function AppRoutes() {
       <Route path="/cart" element={<ProtectedRoute><Cart /></ProtectedRoute>} />
 <Route path="/orders/:orderId" element={<ProtectedRoute allowedRoles={['buyer', 'vendor']}><OrderDetail /></ProtectedRoute>} />
       <Route path="/vendor/dashboard" element={<ProtectedRoute allowedRoles={['vendor']}><VendorDashboard /></ProtectedRoute>} />
-      <Route path="/vendor/onboarding" element={<ProtectedRoute allowedRoles={['vendor']}><VendorOnboarding /></ProtectedRoute>} />
-      <Route path="/vendor/onboarding/complete" element={<ProtectedRoute allowedRoles={['vendor']}><OnboardingComplete /></ProtectedRoute>} />
-      <Route path="/vendor/onboarding/refresh" element={<ProtectedRoute allowedRoles={['vendor']}><OnboardingRefresh /></ProtectedRoute>} />
+      <Route path="/vendor/business-accounts" element={<ProtectedRoute allowedVendorRoles={['owner', 'co-owner']}><AddBusinessAccount /></ProtectedRoute>} />
+      <Route path="/vendor/onboarding" element={<ProtectedRoute allowedRoles={['buyer', 'vendor']}><VendorOnboarding /></ProtectedRoute>} />
+      <Route path="/vendor/onboarding/complete" element={<ProtectedRoute allowedVendorRoles={['owner']}><OnboardingComplete /></ProtectedRoute>} />
+      <Route path="/vendor/onboarding/refresh" element={<ProtectedRoute allowedVendorRoles={['owner']}><OnboardingRefresh /></ProtectedRoute>} />
       <Route path="/vendor/products/new" element={<ProtectedRoute allowedRoles={['vendor']}><ProductForm /></ProtectedRoute>} />
      
 <Route path="/store/:slug" element={<ProtectedRoute><VendorStorefront /></ProtectedRoute>} />
