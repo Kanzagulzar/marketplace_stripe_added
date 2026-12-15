@@ -6,7 +6,7 @@ const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY);
 const { randomUUID } = require('crypto');
 
 const PLATFORM_FEE_PERCENT = 10;
-const DISPUTE_WINDOW_DAYS = 7;
+const DISPUTE_WINDOW_DAYS = 3;
 
 // Buyer checkout: cart items grouped by vendor -> one Order + one PaymentIntent PER VENDOR
 exports.checkout = async (req, res) => {
