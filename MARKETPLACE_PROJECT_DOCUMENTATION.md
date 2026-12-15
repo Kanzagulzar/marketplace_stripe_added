@@ -238,7 +238,70 @@ VITE_STRIPE_PUBLISHABLE_KEY=pk_test_or_live_value
 
 Environment values must be supplied through deployment settings or local secret files. They must not be committed to source control or exposed in frontend code.
 
-### 5.3 Local MongoDB Configuration
+### 5.3 Stripe Setup for Local Testing
+
+#### Select the correct Stripe account and mode
+
+Use the marketplace's **platform** Stripe account for the application API keys. Do not use keys from an individual vendor's connected account; vendors connect to the platform through Stripe Connect onboarding.
+
+For local development:
+
+1. Sign in to the Stripe Dashboard and select the marketplace platform account and its **Test mode** or sandbox.
+2. Open **Developers → API keys**.
+3. Copy the platform's publishable test key (`pk_test_...`) and an active secret test key (`sk_test_...`) from that same account and mode.
+4. Keep test keys for local testing. Use matching live keys only for a deliberate production deployment; live payments can move real money.
+
+The `pk_...` and `sk_...` values must be from the same Stripe account and mode. Seeing a connected account in the Dashboard does not mean its account ID or credentials should be used as the platform API keys.
+
+The publishable key can be copied from the Dashboard when needed. Stripe may show a secret key's full value only when it is created; if the full value is lost, create a new secret key for the same platform account and mode, update `STRIPE_SECRET_KEY`, verify the integration, and then deactivate the old key. If a key may have been exposed, revoke it immediately and rotate it rather than waiting.
+
+#### Configure local environment files
+
+Add or replace only the Stripe variables in the local environment files. Keep all other project variables already present:
+
+`client/.env`:
+
+```text
+VITE_STRIPE_PUBLISHABLE_KEY=pk_test_REPLACE_WITH_PLATFORM_PUBLISHABLE_KEY
+```
+
+`server/.env`:
+
+```text
+STRIPE_SECRET_KEY=sk_test_REPLACE_WITH_PLATFORM_SECRET_KEY
+STRIPE_WEBHOOK_SECRET=whsec_REPLACE_WITH_LOCAL_WEBHOOK_SECRET
+```
+
+`VITE_` variables are included in browser code. Only a publishable (`pk_...`) key belongs in the client. Never put a secret (`sk_...`) or webhook signing (`whsec_...`) key in a client variable. Keep `.env` files out of version control. If a secret key is exposed in a `VITE_` variable, source control, a screenshot, or a chat, revoke/rotate it in Stripe and update the server environment.
+
+Restart the client and server after changing environment variables. Return to the cart and start a fresh checkout so the PaymentIntent and its client secret are created using the current keys.
+
+#### Configure local webhook forwarding
+
+The backend accepts Stripe events at `/api/webhooks/stripe`. To forward test events to a local server listening on port 5000, use the Stripe CLI:
+
+```powershell
+stripe login
+stripe listen --forward-to localhost:5000/api/webhooks/stripe
+```
+
+Copy the `whsec_...` value printed by the CLI into `STRIPE_WEBHOOK_SECRET` in `server/.env`, then restart the server. The CLI signing secret is for that local listener; a deployed webhook endpoint has a different signing secret.
+
+#### Test a successful card payment
+
+With test-mode API keys, use Stripe's test card `4242 4242 4242 4242`, any future expiry date, and any three-digit CVC. Do not use a real card for test-mode checkout. A successful authorization should mark the order paid in the marketplace.
+
+#### Stripe troubleshooting
+
+| Symptom | Likely cause and action |
+|---|---|
+| `The client_secret provided does not match any associated PaymentIntent on this account` | The client publishable key and server secret key are from different Stripe accounts or modes, or the checkout is using an old client secret. Use the same platform account/mode, restart both apps, and create a fresh checkout. |
+| `You should not use your secret key with Stripe.js` | A secret `sk_...` key was placed in a `VITE_` variable. Replace it with the platform's `pk_...` key and rotate the exposed secret. |
+| `elements should have a mounted Payment Element` | The Stripe Payment Element was not ready when submission was attempted. Wait for it to load; the Pay button should remain disabled until it is ready. |
+| Payment form remains on `Loading payment form...` | Check the browser console for Stripe's load error, verify the key account and mode, and start a fresh checkout after correcting configuration. |
+| Test card is declined | Use Stripe's documented successful test card above and confirm the account is in Test mode. |
+
+### 5.4 Local MongoDB Configuration
 
 When MongoDB is started with Docker and the backend runs directly on the host:
 
@@ -365,13 +428,7 @@ Mutating API requests must come from an allowed origin.
 For state-changing requests, the frontend:
 
 1. Requests a CSRF token from `/api/auth/csrf`.
-2. Receives a token and stores it only in memory on the frontend.
-3. Sends the token in the `X-CSRF-Token` header.
-4. Sends the associated CSRF cookie.
-
-The backend compares the cookie token and header token using a timing-safe comparison.
-
-Stripe webhooks are explicitly excluded from frontend CSRF validation because they are server-to-server requests. Stripe webhook requests are instead authenticated through signature verification.
+2. Receives a tokfication.
 
 ---
 
@@ -625,7 +682,7 @@ Each sub-order creates a Stripe PaymentIntent with:
 - Order ID metadata
 - Checkout group metadata
 
-Manual capture authorizes the buyer's payment and holds it for the escrow period instead of immediately capturing the full amount.
+Manual capture authorizes the buyer's card at checkout; it does not mean the authorization is held for the entire seven-day dispute window. When the vendor marks the order shipped, the backend captures the PaymentIntent. The captured funds remain with the marketplace platform until the order is eligible for the later vendor transfer.
 
 ### 13.6 Frontend Payment Elements
 
@@ -828,6 +885,8 @@ The transfer uses:
 
 If successful, the order payout status becomes `released`.
 
+The buyer's PaymentIntent is created on the marketplace platform account, so funds first appear in the platform's Stripe balance. This is the intended escrow flow, not an immediate split to the vendor. After the order is delivered and its seven-day release date has passed, the escrow job transfers the vendor's share (currently 90% of the order subtotal) to the connected account; the platform retains its 10% fee. Stripe processing fees are separate and may also affect the platform balance. A transfer to a connected Stripe account is not the same as a payout from that account to the vendor's bank, which follows the connected account's Stripe payout schedule.
+
 ### 17.4 Release Scheduling
 
 The application schedules a release job daily at midnight. A protected Vercel cron route also invokes the job daily according to `server/vercel.json`.
@@ -890,7 +949,13 @@ The administrator disputes page:
 - Requires confirmation before resolution
 
 ---
+en and stores it only in memory on the frontend.
+3. Sends the token in the `X-CSRF-Token` header.
+4. Sends the associated CSRF cookie.
 
+The backend compares the cookie token and header token using a timing-safe comparison.
+
+Stripe webhooks are explicitly excluded from frontend CSRF validation because they are server-to-server requests. Stripe webhook requests are instead authenticated through signature veri
 ## 19. Reviews and Vendor Ratings
 
 ### 19.1 Review Eligibility
