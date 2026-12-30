@@ -26,6 +26,7 @@ import Orders from './pages/product/Orders';
 import VendorOrders from './pages/vendor/VendorOrders';
 import AdminDisputes from './pages/admin/AdminDisputes';
 import VendorStorefront from './pages/product/VendorStorefront';
+import Profile from './pages/Profile';
 
 function AppRoutes() {
   return (
@@ -34,6 +35,7 @@ function AppRoutes() {
       <Route path="/register" element={<Register />} />
       <Route path="/unauthorized" element={<Unauthorized />} />
 
+      <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
       <Route path="/" element={<ProtectedRoute><RoleHome /></ProtectedRoute>} />
       <Route path="/products" element={<ProtectedRoute allowedRoles={['buyer', 'vendor']}><Home /></ProtectedRoute>} />
       <Route path="/products/:id" element={<ProtectedRoute><ProductDetail /></ProtectedRoute>} />

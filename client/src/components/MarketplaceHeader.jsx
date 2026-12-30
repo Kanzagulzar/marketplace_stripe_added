@@ -20,13 +20,14 @@ export default function MarketplaceHeader() {
       <nav aria-label="Main navigation">
         {isShopper && <Link to="/">Home</Link>}
         {isVendor && <Link to="/vendor/dashboard">Dashboard</Link>}
-        {isShopper && <Link to="/products">Shop</Link>}
+        {isShopper && <Link to="/products">Shops</Link>}
         {isVendor && <Link to="/vendor/orders">Sales orders</Link>}
         {isShopper && <Link to="/orders">{isVendor ? 'My orders' : 'Orders'}</Link>}
         {isShopper && <Link to="/cart">Cart{cartCount > 0 ? ` (${cartCount})` : ''}</Link>}
         {user.role === 'admin' && <Link to="/admin">Admin</Link>}
-        <button onClick={logout}>Log out</button>
+        <Link to="/profile">Profile</Link>
       </nav>
+      <button onClick={logout}>Log out</button>
     </header>
   );
 }

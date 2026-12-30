@@ -9,6 +9,7 @@ router.post('/register', ctrl.register);
 router.post('/login', ctrl.login);
 router.post('/logout', ctrl.logout);
 router.get('/me', auth, ctrl.getMe);
+router.patch('/password', auth, ctrl.changePassword);
 router.get('/users', auth, roleCheck('admin'), ctrl.listUsers);
 router.get('/csrf', csrf.createToken);
 

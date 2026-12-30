@@ -30,6 +30,8 @@ async function serializeUser(user) {
     name: user.name,
     email: user.email,
     role: user.role,
+    createdAt: user.createdAt,
+    shippingAddress: user.shippingAddress,
     hasVendorProfile,
     vendorRole: ownedVendor ? 'owner' : membership?.role || (user.role === 'vendor' ? 'owner' : null)
   };
@@ -93,6 +95,33 @@ exports.getMe = async (req, res) => {
   } catch (err) {
     console.error('Failed to fetch current user:', err);
     res.status(500).json({ error: 'Failed to fetch current user' });
+  }
+};
+
+exports.changePassword = async (req, res) => {
+  try {
+    const { currentPassword, newPassword } = req.body;
+    if (typeof currentPassword !== 'string' || typeof newPassword !== 'string') {
+      return res.status(400).json({ error: 'Current and new passwords are required' });
+    }
+    if (newPassword.length < 8) {
+      return res.status(400).json({ error: 'New password must be at least 8 characters' });
+    }
+    if (currentPassword === newPassword) {
+      return res.status(400).json({ error: 'New password must be different from your current password' });
+    }
+
+    const user = await User.findById(req.user._id).select('+password');
+    if (!user || !(await user.comparePassword(currentPassword))) {
+      return res.status(400).json({ error: 'Current password is incorrect' });
+    }
+
+    user.password = newPassword;
+    await user.save();
+    res.json({ message: 'Password updated successfully' });
+  } catch (err) {
+    console.error('Failed to change password:', err);
+    res.status(500).json({ error: 'Failed to change password' });
   }
 };
 
